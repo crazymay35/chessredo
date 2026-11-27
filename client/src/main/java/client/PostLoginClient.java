@@ -5,7 +5,6 @@ import model.GameCreateRequest;
 import model.GameData;
 import model.GameJoinRequest;
 
-import java.util.HashMap;
 import java.util.Scanner;
 
 public class PostLoginClient {

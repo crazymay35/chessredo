@@ -40,6 +40,7 @@ public class ServerFacade {
         var response = sendRequest(request);
         record ListGamesResponse(GameData[] games) {}
         var listResponse = handleResponse(response, ListGamesResponse.class);
+        assert listResponse != null;
         return listResponse.games();
     }
     public GameData createGame(GameCreateRequest game, String authToken) throws ResponseException {
