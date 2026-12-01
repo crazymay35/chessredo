@@ -59,6 +59,12 @@ public class ServerFacade {
         var response = sendRequest(request);
         handleResponse(response,null);
     }
+
+    public void connect() {}
+    public void makeMove() {}
+    public void leave() {}
+    public void resign() {}
+
     private HttpRequest buildRequest(String method,String path, Object body, String authToken) {
         var request = HttpRequest.newBuilder().uri(URI.create(serverURL + path)).method(method, makeRequestBody(body));
         if (body != null) {
