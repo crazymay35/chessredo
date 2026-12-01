@@ -1,11 +1,8 @@
 package client;
 
-import chess.ChessMove;
 import model.*;
 import com.google.gson.Gson;
 import model.*;
-import websocket.commands.MakeMoveCommand;
-import websocket.commands.UserGameCommand;
 
 import java.net.*;
 import java.net.http.*;
@@ -23,20 +20,6 @@ public class ServerFacade {
     public ServerFacade(int port) {
         this.serverURL = "http://localhost:" + port;
         this.port = port;
-    }
-    public void connect(String authToken, int gameID, ServerMessageObserver observer) throws ResponseException{
-        try {
-            if (ws != null) {
-                ws.close();
-                ws = null;
-            }
-            ws = new WebsocketCommunicator(port, observer);
-            var command = new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID);
-            ws.send(command);
-        }
-        catch (Exception e) {
-            throw new ResponseException(500, e.getMessage());
-        }
     }
 
     public AuthData register(UserData user) throws ResponseException {
@@ -78,55 +61,6 @@ public class ServerFacade {
         var request = buildRequest("DELETE","/db",null,null);
         var response = sendRequest(request);
         handleResponse(response,null);
-    }
-
-
-    public void makeMove(String authToken, int gameID, ChessMove move) throws ResponseException {
-        try {
-            requireConnected();
-            var command = new MakeMoveCommand(authToken, gameID, move);
-            ws.send(command);
-        }
-        catch (ResponseException e) {
-            throw e;
-        }
-        catch (Exception e) {
-            throw new ResponseException(500, e.getMessage());
-        }
-    }
-    public void leave(String authToken, int gameID) throws ResponseException {
-        try {
-            requireConnected();
-            var command = new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID);
-            ws.send(command);
-            ws.close();
-            ws = null;
-        }
-        catch (ResponseException e) {
-            throw e;
-        }
-        catch (Exception e) {
-            throw new ResponseException(500, e.getMessage());
-        }
-    }
-    public void resign(String authToken, int gameID) throws ResponseException {
-        try {
-            requireConnected();
-        var command = new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID);
-            ws.send(command);
-        }
-        catch (ResponseException e) {
-            throw e;
-        }
-        catch (Exception e) {
-            throw new ResponseException(500, e.getMessage());
-        }
-    }
-
-    private void requireConnected() throws ResponseException {
-        if (ws == null) {
-            throw new ResponseException(400, "websocket connection not established");
-        }
     }
 
     private HttpRequest buildRequest(String method,String path, Object body, String authToken) {

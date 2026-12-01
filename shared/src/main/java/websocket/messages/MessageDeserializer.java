@@ -2,7 +2,7 @@ package websocket.messages;
 
 import com.google.gson.Gson;
 
-public class MessageDeserializer {
+/*public class MessageDeserializer {
     private final Gson gson = new Gson();
     public ServerMessage deserialize(String json) throws Exception {
         ServerMessage command = gson.fromJson(json, ServerMessage.class);
@@ -15,4 +15,4 @@ public class MessageDeserializer {
             case ERROR -> gson.fromJson(json, ErrorMessage.class);
         };
     }
-}
+}*/

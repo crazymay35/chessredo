@@ -2,7 +2,7 @@ package websocket.commands;
 
 import com.google.gson.Gson;
 
-public class CommandDeserializer {
+/*public class CommandDeserializer {
     private final Gson gson = new Gson();
     public UserGameCommand deserialize(String json) throws Exception {
         UserGameCommand command = gson.fromJson(json, UserGameCommand.class);
@@ -16,4 +16,4 @@ public class CommandDeserializer {
             case RESIGN -> command;
         };
     }
-}
+}*/

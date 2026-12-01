@@ -10,6 +10,7 @@ import websocket.messages.ServerMessage;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
 public class WebsocketCommunicator implements WebSocket.Listener {
@@ -36,7 +37,7 @@ public class WebsocketCommunicator implements WebSocket.Listener {
             handleIncomingMessage(fullJson);
         }
         webSocket.request(1);
-        return null;
+        return CompletableFuture.completedFuture(null);
     }
     @Override
     public CompletionStage<?> onClose(WebSocket webSocket, int statusCode, String reason) {
@@ -67,7 +68,7 @@ public class WebsocketCommunicator implements WebSocket.Listener {
         websocket.sendText(json,true).join();
     }
     public void close() {
-        if (websocket != null && !websocket.isInputClosed()) {
+        if (websocket != null && !websocket.isOutputClosed()) {
             websocket.sendClose(websocket.NORMAL_CLOSURE, "client closing").join();
         }
     }
