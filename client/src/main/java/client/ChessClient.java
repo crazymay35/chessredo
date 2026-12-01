@@ -2,7 +2,7 @@ package client;
 
 import websocket.messages.ServerMessage;
 
-public class chessClient implements ServerMessageObserver {
+public class ChessClient implements ServerMessageObserver {
     @Override
     public void notify(ServerMessage message) {
 
