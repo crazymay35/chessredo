@@ -18,7 +18,7 @@ public class BoardUI {
         for (int row = 8; row > 0; row--) {
             for (int col = 1; col < 10; col++) {
                 if (col == 9) {
-                    System.out.print(SET_BG_COLOR_BLACK);
+                    System.out.print(RESET_BG_COLOR);
                     break;
                 }
                 if ((row + col) % 2 == 0) {

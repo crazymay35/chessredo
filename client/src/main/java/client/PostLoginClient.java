@@ -1,6 +1,7 @@
 package client;
 
 import chess.ChessGame;
+import chess.ChessPiece;
 import model.GameCreateRequest;
 import model.GameData;
 import model.GameJoinRequest;
@@ -95,9 +96,12 @@ public class PostLoginClient {
         GameJoinRequest game = new GameJoinRequest(color,id);
         server.joinGame(game,authToken);
         System.out.println("joined game");
+        ChessGame.TeamColor teamColor = ChessGame.TeamColor.valueOf(color);
+        new ChessClient(server, authToken, id, teamColor).run();
         var playGame = getGame(id);
         assert playGame != null;
         BoardUI.drawBoard(playGame.getBoard());
+
     }
     //observe (gameID)
     private void observe(String[] tokens) throws ResponseException {
@@ -107,8 +111,12 @@ public class PostLoginClient {
         }
         int id = Integer.parseInt(tokens[1]);
         System.out.println("observing game");
-        var game = getGame(id);
-        assert game != null;
+        if (getGame(id) == null) {
+            System.out.println("Error: game not found");
+            return;
+        }
+        ChessGame game = getGame(id);
+        new ChessClient(server, authToken, id, null).run();
         BoardUI.drawBoard(game.getBoard());
     }
     //logout
