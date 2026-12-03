@@ -163,14 +163,14 @@ public class ChessClient implements  ServerMessageObserver {
             System.out.println("waiting for game...");
             return;
         }
-        BoardUI.drawBoard(currentGame.getBoard());
+        BoardUI.drawBoard(currentGame.getBoard(), playerColor);
     }
     private void renderBoard(Set<ChessPosition> highlighted) {
         if (currentGame == null) {
             System.out.println("waiting for game...");
             return;
         }
-        BoardUI.drawBoard(currentGame.getBoard(), highlighted);
+        BoardUI.drawBoard(currentGame.getBoard(), highlighted, playerColor);
     }
     private ChessPosition parseSquare(String input) {
         if (input == null || input.length() != 2) {
@@ -181,7 +181,12 @@ public class ChessClient implements  ServerMessageObserver {
         if (col < 1 || col > 8 || row < 1 || row > 8) {
             throw new IllegalArgumentException("square out of range: " + input);
         }
-        return new ChessPosition(row,col);
+        if (playerColor == ChessGame.TeamColor.BLACK) {
+            return new ChessPosition(row,col);
+        }
+        else {
+            return new ChessPosition(9-row, col);
+        }
     }
     private ChessPiece.PieceType parsePromotion(String piece) {
         return switch (piece.toLowerCase()) {
