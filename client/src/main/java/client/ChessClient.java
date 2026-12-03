@@ -11,8 +11,6 @@ import websocket.messages.ServerMessage;
 
 import java.util.*;
 
-import static client.BoardUI.drawBoard;
-
 public class ChessClient implements  ServerMessageObserver {
     private final ServerFacade server;
     private final String authToken;
@@ -72,7 +70,7 @@ public class ChessClient implements  ServerMessageObserver {
                     LoadGameMessage loadGame = (LoadGameMessage) message;
                     this.currentGame = loadGame.getGame();
                     System.out.println();
-                    renderBoard(null);
+                    renderBoard();
                 }
                 case NOTIFICATION -> {
                     NotificationMessage notification = (NotificationMessage) message;
@@ -99,7 +97,7 @@ public class ChessClient implements  ServerMessageObserver {
                 System.out.println("no board loaded yet");
                 return;
             }
-            renderBoard(null);
+            renderBoard();
         }
     }
     private void leave() throws ResponseException {
@@ -110,6 +108,7 @@ public class ChessClient implements  ServerMessageObserver {
     private void resign() throws ResponseException {
         if (playerColor == null) {
             printLine("observers can't resign");
+            inGame = false;
             return;
         }
         printLine("resigned from game");
@@ -137,6 +136,7 @@ public class ChessClient implements  ServerMessageObserver {
         ChessGame game = this.currentGame;
         if (game == null) {
             printLine("no board loaded yet");
+            return;
         }
         ChessPosition pos = parseSquare(tokens[1]);
         Collection<ChessMove> validMoves = game.validMoves(pos);
@@ -153,12 +153,19 @@ public class ChessClient implements  ServerMessageObserver {
             renderBoard(highlights);
         }
     }
+    private void renderBoard() {
+        if (currentGame == null) {
+            System.out.println("waiting for game...");
+            return;
+        }
+        BoardUI.drawBoard(currentGame.getBoard(), playerColor);
+    }
     private void renderBoard(Set<ChessPosition> highlighted) {
         if (currentGame == null) {
             System.out.println("waiting for game...");
             return;
         }
-        BoardUI.drawBoard(currentGame.getBoard());
+        BoardUI.drawBoard(currentGame.getBoard(), playerColor, highlighted);
     }
     private ChessPosition parseSquare(String input) {
         if (input == null || input.length() != 2) {

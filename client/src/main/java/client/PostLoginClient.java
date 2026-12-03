@@ -100,8 +100,6 @@ public class PostLoginClient {
         new ChessClient(server, authToken, id, teamColor).run();
         var playGame = getGame(id);
         assert playGame != null;
-        BoardUI.drawBoard(playGame.getBoard());
-
     }
     //observe (gameID)
     private void observe(String[] tokens) throws ResponseException {
@@ -117,7 +115,6 @@ public class PostLoginClient {
         }
         ChessGame game = getGame(id);
         new ChessClient(server, authToken, id, null).run();
-        BoardUI.drawBoard(game.getBoard());
     }
     //logout
     private boolean logout(String authToken) throws ResponseException {

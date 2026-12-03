@@ -2,31 +2,50 @@ package client;
 
 import chess.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import static ui.EscapeSequences.*;
 
 public class BoardUI {
-    public static void drawBoard(ChessBoard board) {
+    public static void drawBoard(ChessBoard board, ChessGame.TeamColor playerColor) {
         printHeaders();
-        printChessboard(board);
+        Set<ChessPosition> highlighted = new HashSet<>();
+        printChessboard(board, playerColor, highlighted);
+        printFooters();
+    }
+    public static void drawBoard(ChessBoard board, ChessGame.TeamColor playerColor, Set<ChessPosition> highlighted) {
+        printHeaders();
+        printChessboard(board, playerColor, highlighted);
+        printFooters();
     }
     private static void printHeaders() {
         System.out.print(SET_BG_COLOR_WHITE);
         System.out.print(SET_TEXT_COLOR_BLACK);
         System.out.print(SET_TEXT_BOLD);
     }
-    private static void printChessboard(ChessBoard board) {
-        for (int row = 8; row > 0; row--) {
-            for (int col = 1; col < 10; col++) {
-                if (col == 9) {
-                    System.out.print(RESET_BG_COLOR);
-                    break;
+    private static void printFooters() {
+        System.out.print(RESET_BG_COLOR);
+        System.out.print(RESET_TEXT_COLOR);
+        System.out.print(RESET_TEXT_BOLD_FAINT);
+    }
+    private static void printChessboardBlack(ChessBoard board, Set<ChessPosition> highlighted) {
+        for (int row = 1; row < 9; row++) {
+            printFooters();
+            System.out.print(row);
+            System.out.print(' ');
+            printHeaders();
+            for (int col = 1; col < 9; col++) {
+                var pos = new ChessPosition(row,col);
+                if (highlighted.contains(pos)) {
+                    System.out.print(SET_BG_COLOR_GREEN);
                 }
-                if ((row + col) % 2 == 0) {
+                else if ((row + col) % 2 == 1) {
                     System.out.print(SET_BG_COLOR_LIGHT_GREY);
-                } else {
+                }
+                else {
                     System.out.print(SET_BG_COLOR_WHITE);
                 }
-                var pos = new ChessPosition(row,col);
                 if (board.getPiece(pos) != null) {
                     printPiece(board.getPiece(pos));
                 }
@@ -34,11 +53,51 @@ public class BoardUI {
                     System.out.print(EMPTY);
                 }
             }
+            printFooters();
             System.out.print('\n');
         }
-        System.out.print(RESET_BG_COLOR);
-        System.out.print(RESET_TEXT_COLOR);
-        System.out.print(RESET_TEXT_BOLD_FAINT);
+        printFooters();
+        System.out.print("  A   B   C   D   E   F   G   H \n");
+
+    }
+    private static void printChessboardWhite(ChessBoard board, Set<ChessPosition> highlighted) {
+        for (int row = 8; row > 0; row--) {
+            printFooters();
+            System.out.print(9 - row);
+            System.out.print(' ');
+            printHeaders();
+            for (int col = 1; col < 9; col++) {
+                var pos = new ChessPosition(9-row,col);
+                if (highlighted.contains(pos)) {
+                    System.out.print(SET_BG_COLOR_GREEN);
+                }
+                else if ((row + col) % 2 == 1) {
+                    System.out.print(SET_BG_COLOR_LIGHT_GREY);
+                }
+                else {
+                    System.out.print(SET_BG_COLOR_WHITE);
+                }
+                if (board.getPiece(pos) != null) {
+                    printPiece(board.getPiece(pos));
+                }
+                else {
+                    System.out.print(EMPTY);
+                }
+            }
+            printFooters();
+            System.out.print('\n');
+        }
+        printFooters();
+        System.out.print("  A   B   C   D   E   F   G   H \n");
+
+    }
+    private static void printChessboard(ChessBoard board, ChessGame.TeamColor playerColor, Set<ChessPosition> highlighted) {
+        if (playerColor == ChessGame.TeamColor.BLACK) {
+            printChessboardBlack(board, highlighted);
+        }
+        else {
+            printChessboardWhite(board, highlighted);
+        }
     }
     private static void printPiece(ChessPiece piece) {
         String pieceType = switch (piece.getPieceType()) {
