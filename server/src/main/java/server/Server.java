@@ -202,9 +202,13 @@ public class Server {
     }
     private void handleConnect(WsContext ctx, UserGameCommand command) throws DataAccessException {
         AuthData auth = requireAuth(ctx, command.getAuthToken());
-        if (auth == null) return;
+        if (auth == null) {
+            return;
+        }
         GameData game = requireGame(ctx, command.getGameID());
-        if (game == null) return;
+        if (game == null) {
+            return;
+        }
         int gameID = command.getGameID();
         gameSessions.computeIfAbsent(gameID, k -> ConcurrentHashMap.newKeySet()).add(ctx);
         sessionToGame.put(ctx, gameID);
@@ -214,9 +218,13 @@ public class Server {
     }
     private void handleMakeMove(WsContext ctx, MakeMoveCommand command) throws DataAccessException {
         AuthData auth = requireAuth(ctx, command.getAuthToken());
-        if (auth == null) return;
+        if (auth == null) {
+            return;
+        }
         GameData game = requireGame(ctx, command.getGameID());
-        if (game == null) return;
+        if (game == null) {
+            return;
+        }
         ChessMove move = command.getMove();
         ChessGame chessGame = game.game();
         if (move == null || chessGame == null) {
@@ -260,9 +268,13 @@ public class Server {
     }
     private void handleLeave(WsContext ctx, UserGameCommand command) throws DataAccessException {
         AuthData auth = requireAuth(ctx, command.getAuthToken());
-        if (auth == null) return;
+        if (auth == null) {
+            return;
+        }
         GameData game = requireGame(ctx, command.getGameID());
-        if (game == null) return;
+        if (game == null) {
+            return;
+        }
         int gameID = command.getGameID();
         String white = game.whiteUsername();
         String black = game.blackUsername();
@@ -284,9 +296,13 @@ public class Server {
     }
     private void handleResign(WsContext ctx, UserGameCommand command) throws DataAccessException {
         AuthData auth = requireAuth(ctx, command.getAuthToken());
-        if (auth == null) return;
+        if (auth == null) {
+            return;
+        }
         GameData game = requireGame(ctx, command.getGameID());
-        if (game == null) return;
+        if (game == null) {
+            return;
+        }
         boolean isWhite = auth.username().equals(game.whiteUsername());
         boolean isBlack = auth.username().equals(game.blackUsername());
         if (!isWhite && !isBlack) {
@@ -324,25 +340,41 @@ public class Server {
         return game;
     }
     private String describeRole(String username, GameData game) {
-        if (username.equals(game.whiteUsername())) return "WHITE";
-        if (username.equals(game.blackUsername())) return "BLACK";
+        if (username.equals(game.whiteUsername())) {
+            return "WHITE";
+        }
+        if (username.equals(game.blackUsername())) {
+            return "BLACK";
+        }
         return "observer";
     }
     private boolean isGameOver(ChessGame chessGame) {
-        return chessGame.isGameOver() || chessGame.isInCheckmate(ChessGame.TeamColor.WHITE) || chessGame.isInCheckmate(ChessGame.TeamColor.BLACK) || chessGame.isInStalemate(ChessGame.TeamColor.WHITE) || chessGame.isInStalemate(ChessGame.TeamColor.BLACK);
+        return chessGame.isGameOver()
+                || chessGame.isInCheckmate(ChessGame.TeamColor.WHITE)
+                || chessGame.isInCheckmate(ChessGame.TeamColor.BLACK)
+                || chessGame.isInStalemate(ChessGame.TeamColor.WHITE)
+                || chessGame.isInStalemate(ChessGame.TeamColor.BLACK);
     }
     private void broadCastToGame(int gameID, WsContext exclude, Object messagePayload) {
         Set<WsContext> sessions = gameSessions.get(gameID);
-        if (sessions == null || sessions.isEmpty()) return;
+        if (sessions == null || sessions.isEmpty()) {
+            return;
+        }
         String json = gson.toJson(messagePayload);
         for (WsContext session : sessions) {
-            if (session == null) continue;
-            if (exclude != null && session.equals(exclude)) continue;
+            if (session == null) {
+                continue;
+            }
+            if (exclude != null && session.equals(exclude)) {
+                continue;
+            }
             safeSend(session, json);
         }
     }
     private void sendJson(WsContext ctx, Object payload) {
-        if (ctx == null) return;
+        if (ctx == null) {
+            return;
+        }
         safeSend(ctx, gson.toJson(payload));
     }
     private void safeSend(WsContext ctx, String text) {
@@ -359,7 +391,9 @@ public class Server {
     }
     private void removeSession(WsContext ctx) {
         Integer gameID = sessionToGame.remove(ctx);
-        if (gameID != null) removeSession(ctx, gameID);
+        if (gameID != null) {
+            removeSession(ctx, gameID);
+        }
         else {
             for (Set<WsContext> set : gameSessions.values()) {
                 set.remove(ctx);
@@ -369,6 +403,8 @@ public class Server {
     private void removeSession(WsContext ctx, int gameID) {
         sessionToGame.remove(ctx);
         Set<WsContext> set = gameSessions.get(gameID);
-        if (set != null) set.remove(ctx);
+        if (set != null) {
+            set.remove(ctx);
+        }
     }
 }

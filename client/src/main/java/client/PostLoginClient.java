@@ -78,7 +78,8 @@ public class PostLoginClient {
         for (GameData game: games) {
             String white = (game.whiteUsername() != null) ? game.whiteUsername() : "<EMPTY>";
             String black = (game.blackUsername() != null) ? game.blackUsername() : "<EMPTY>";
-            System.out.printf("ID: %-13s Name: %-13s White: %-13s Black: %-13s\n", String.format("%07d",game.gameID()), game.gameName(), white, black);
+            System.out.printf("ID: %-13s Name: %-13s White: %-13s Black: %-13s\n",
+                    String.format("%07d",game.gameID()), game.gameName(), white, black);
         }
     }
     //play (playerColor, gameID)

@@ -113,7 +113,9 @@ public class ChessGame {
     }
     private void applyMove (ChessBoard board, ChessMove move) {
         ChessPiece piece = board.getPiece(move.getStartPosition());
-        if (piece == null) return;
+        if (piece == null) {
+            return;
+        }
         if (move.getPromotionPiece() != null) {
             ChessPiece promotion = new ChessPiece(piece.getTeamColor(),move.getPromotionPiece());
             board.addPiece(move.getEndPosition(),promotion);
