@@ -78,19 +78,12 @@ public class ChessGame {
         }
         Collection<ChessMove> moves = piece.pieceMoves(chessBoard, startPosition);
         Collection<ChessMove> validMoves = new ArrayList<>();
-        ChessBoard realBoard = chessBoard;
-        try {
-            for (ChessMove move : moves) {
-                ChessBoard copyBoard = new ChessBoard(chessBoard);
-                applyMove(copyBoard, move);
-                chessBoard = copyBoard;
-                if (!isInCheck(piece.getTeamColor())) {
-                    validMoves.add(move);
-                }
+        for (ChessMove move : moves) {
+            ChessBoard copyBoard = new ChessBoard(chessBoard);
+            applyMove(copyBoard, move);
+            if (!isKingInCheck(copyBoard, piece.getTeamColor())) {
+                validMoves.add(move);
             }
-        }
-        finally {
-            chessBoard = realBoard;
         }
         return validMoves;
     }
@@ -119,7 +112,7 @@ public class ChessGame {
         teamTurn = (teamTurn == TeamColor.WHITE) ? TeamColor.BLACK : TeamColor.WHITE;
     }
     private void applyMove (ChessBoard board, ChessMove move) {
-        ChessPiece piece = chessBoard.getPiece(move.getStartPosition());
+        ChessPiece piece = board.getPiece(move.getStartPosition());
         if (piece == null) return;
         if (move.getPromotionPiece() != null) {
             ChessPiece promotion = new ChessPiece(piece.getTeamColor(),move.getPromotionPiece());
@@ -138,24 +131,37 @@ public class ChessGame {
      * @return True if the specified team is in check
      */
     public boolean isInCheck(TeamColor teamColor) {
+        return isKingInCheck(this.chessBoard, teamColor);
+    }
+    private boolean isKingInCheck(ChessBoard board, TeamColor teamColor) {
         Collection<ChessPosition> enemyPositions = new ArrayList<>();
         ChessPosition kingPos = null;
         for (int i = 0; i < 64; i++) {
             int row = (i/8)+1;
             int col = (i%8)+1;
             ChessPosition pos = new ChessPosition(row,col);
-            ChessPiece piece = chessBoard.getPiece(pos);
-            if (piece != null && piece.getTeamColor() == teamColor && piece.getPieceType() == ChessPiece.PieceType.KING) {
+            ChessPiece piece = board.getPiece(pos);
+
+            if (piece == null) {
+               continue;
+            }
+            if (piece.getTeamColor() == teamColor && piece.getPieceType() == ChessPiece.PieceType.KING) {
                 kingPos = pos;
             }
-            if (piece != null && piece.getTeamColor() != teamColor) {
+            else if (piece.getTeamColor() != teamColor) {
                 enemyPositions.add(pos);
             }
         }
+        if (kingPos == null) {
+            return false;
+        }
 
         for (ChessPosition pos : enemyPositions) {
-            ChessPiece piece = chessBoard.getPiece(pos);
-            for (ChessMove move : piece.pieceMoves(chessBoard,pos)) {
+            ChessPiece piece = board.getPiece(pos);
+            if (piece == null) {
+                continue;
+            }
+            for (ChessMove move : piece.pieceMoves(board,pos)) {
                 if (move.getEndPosition().equals(kingPos)) {
                     return true;
                 }
