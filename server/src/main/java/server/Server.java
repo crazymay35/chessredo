@@ -14,6 +14,8 @@ import dataaccess.sql.UserSQL;
 import io.javalin.*;
 import io.javalin.json.JavalinGson;
 import io.javalin.websocket.*;
+import jdk.jshell.spi.ExecutionControlProvider;
+import kotlin.TuplesKt;
 import model.*;
 import service.*;
 import websocket.commands.MakeMoveCommand;
@@ -184,14 +186,18 @@ public class Server {
             }
         }
         catch (Exception e) {
+            e.printStackTrace();
             String message = e.getMessage();
-            sendError(ctx, (message == null || message.isBlank()) ? "Error: failed to process command" : "Error: " + message);
+            sendError(ctx, (message == null || message.isBlank()) ? "failed to process command" :  message);
         }
     }
     private void onClose(WsCloseContext ctx) {
         removeSession(ctx);
     }
     private void onError(WsErrorContext ctx) {
+        if (ctx.error() != null) {
+            ctx.error().printStackTrace(System.err);
+        }
         removeSession(ctx);
     }
     private void handleConnect(WsContext ctx, UserGameCommand command) throws DataAccessException {
@@ -234,11 +240,23 @@ public class Server {
             sendError(ctx, "Error: invalid move");
             return;
         }
+        if (isGameOver(chessGame)) {
+            chessGame.setGameOver(true);
+        }
         GameData updatedGame = new GameData(game.gameID(), game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame);
         gameDAO.updateGame(updatedGame);
         int gameID = game.gameID();
         broadCastToGame(gameID, null, new LoadGameMessage(updatedGame.game()));
         broadCastToGame(gameID, ctx, new NotificationMessage(auth.username() + " moved " + move));
+        if (chessGame.isInCheckmate(ChessGame.TeamColor.WHITE)) {
+            broadCastToGame(gameID, null, new NotificationMessage(game.whiteUsername() + " is in checkmate"));
+        } else if (chessGame.isInCheckmate(ChessGame.TeamColor.BLACK)) {
+            broadCastToGame(gameID, null, new NotificationMessage(game.blackUsername() + " is in checkmate"));
+        } else if (chessGame.isInCheck(ChessGame.TeamColor.WHITE)) {
+            broadCastToGame(gameID, null, new NotificationMessage(game.whiteUsername() + " is in check"));
+        } else if (chessGame.isInCheck(ChessGame.TeamColor.BLACK)) {
+            broadCastToGame(gameID, null, new NotificationMessage(game.blackUsername() + " is in check"));
+        }
     }
     private void handleLeave(WsContext ctx, UserGameCommand command) throws DataAccessException {
         AuthData auth = requireAuth(ctx, command.getAuthToken());
@@ -280,6 +298,7 @@ public class Server {
             sendError(ctx, "Error: game is already over");
             return;
         }
+        chessGame.setGameOver(true);
         GameData updatedGame = new GameData(game.gameID(), game.whiteUsername(), game.blackUsername(), game.gameName(), chessGame);
         gameDAO.updateGame(updatedGame);
         broadCastToGame(game.gameID(), null, new NotificationMessage(auth.username() + " resigned from the game"));
@@ -310,19 +329,30 @@ public class Server {
         return "observer";
     }
     private boolean isGameOver(ChessGame chessGame) {
-        return chessGame.isInCheckmate(ChessGame.TeamColor.WHITE) || chessGame.isInCheckmate(ChessGame.TeamColor.BLACK) || chessGame.isInStalemate(ChessGame.TeamColor.WHITE) || chessGame.isInStalemate(ChessGame.TeamColor.BLACK);
+        return chessGame.isGameOver() || chessGame.isInCheckmate(ChessGame.TeamColor.WHITE) || chessGame.isInCheckmate(ChessGame.TeamColor.BLACK) || chessGame.isInStalemate(ChessGame.TeamColor.WHITE) || chessGame.isInStalemate(ChessGame.TeamColor.BLACK);
     }
     private void broadCastToGame(int gameID, WsContext exclude, Object messagePayload) {
         Set<WsContext> sessions = gameSessions.get(gameID);
         if (sessions == null || sessions.isEmpty()) return;
         String json = gson.toJson(messagePayload);
         for (WsContext session : sessions) {
-            if (session.equals(exclude)) continue;
-            if (session.session.isOpen()) session.send(json);
+            if (session == null) continue;
+            if (exclude != null && session.equals(exclude)) continue;
+            safeSend(session, json);
         }
     }
     private void sendJson(WsContext ctx, Object payload) {
-        if (ctx.session.isOpen()) ctx.send(gson.toJson(payload));
+        if (ctx == null) return;
+        safeSend(ctx, gson.toJson(payload));
+    }
+    private void safeSend(WsContext ctx, String text) {
+        try {
+            ctx.send(text);
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+            removeSession(ctx);
+        }
     }
     private void sendError(WsContext ctx, String message) {
         sendJson(ctx, new ErrorMessage(message));

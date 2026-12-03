@@ -108,7 +108,6 @@ public class ChessClient implements  ServerMessageObserver {
     private void resign() throws ResponseException {
         if (playerColor == null) {
             printLine("observers can't resign");
-            inGame = false;
             return;
         }
         printLine("resigned from game");
@@ -158,14 +157,14 @@ public class ChessClient implements  ServerMessageObserver {
             System.out.println("waiting for game...");
             return;
         }
-        BoardUI.drawBoard(currentGame.getBoard(), playerColor);
+        BoardUI.drawBoard(currentGame.getBoard());
     }
     private void renderBoard(Set<ChessPosition> highlighted) {
         if (currentGame == null) {
             System.out.println("waiting for game...");
             return;
         }
-        BoardUI.drawBoard(currentGame.getBoard(), playerColor, highlighted);
+        BoardUI.drawBoard(currentGame.getBoard(), highlighted);
     }
     private ChessPosition parseSquare(String input) {
         if (input == null || input.length() != 2) {

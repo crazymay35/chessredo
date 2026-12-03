@@ -27,6 +27,7 @@ public class ChessGame {
 
     private ChessBoard chessBoard = new ChessBoard();
     private TeamColor teamTurn;
+    private boolean gameOver = false;
     public ChessGame() {
         this.chessBoard.resetBoard();
         this.teamTurn = TeamColor.WHITE;
@@ -56,6 +57,13 @@ public class ChessGame {
         BLACK
     }
 
+    public boolean isGameOver() {
+        return gameOver;
+    }
+    public void setGameOver(boolean gameOver) {
+        this.gameOver = gameOver;
+    }
+
     /**
      * Gets all valid moves for a piece at the given location
      *
@@ -71,12 +79,17 @@ public class ChessGame {
         Collection<ChessMove> moves = piece.pieceMoves(chessBoard, startPosition);
         Collection<ChessMove> validMoves = new ArrayList<>();
         ChessBoard realBoard = chessBoard;
-        for (ChessMove move : moves) {
-            ChessBoard copyBoard = new ChessBoard(chessBoard);
-            chessBoard = boardChange(copyBoard,move);
-            if (!isInCheck(piece.getTeamColor())) {
-                validMoves.add(move);
+        try {
+            for (ChessMove move : moves) {
+                ChessBoard copyBoard = new ChessBoard(chessBoard);
+                applyMove(copyBoard, move);
+                chessBoard = copyBoard;
+                if (!isInCheck(piece.getTeamColor())) {
+                    validMoves.add(move);
+                }
             }
+        }
+        finally {
             chessBoard = realBoard;
         }
         return validMoves;
@@ -101,11 +114,13 @@ public class ChessGame {
             throw new InvalidMoveException("move" + move.getStartPosition().toString() +
                     "to" + move.getEndPosition().toString() + " is not a valid move");
         }
-        boardChange(chessBoard,move);
+        applyMove(chessBoard, move);
+        //boardChange(chessBoard,move);
         teamTurn = (teamTurn == TeamColor.WHITE) ? TeamColor.BLACK : TeamColor.WHITE;
     }
-    private ChessBoard boardChange (ChessBoard board, ChessMove move) {
+    private void applyMove (ChessBoard board, ChessMove move) {
         ChessPiece piece = chessBoard.getPiece(move.getStartPosition());
+        if (piece == null) return;
         if (move.getPromotionPiece() != null) {
             ChessPiece promotion = new ChessPiece(piece.getTeamColor(),move.getPromotionPiece());
             board.addPiece(move.getEndPosition(),promotion);
@@ -114,7 +129,6 @@ public class ChessGame {
             board.addPiece(move.getEndPosition(),piece);
         }
         board.addPiece(move.getStartPosition(),null);
-        return board;
     }
 
     /**
