@@ -116,8 +116,20 @@ public class ChessClient implements  ServerMessageObserver {
             printLine("observers can't resign");
             return;
         }
-        printLine("resigned from game");
-        server.resign(authToken, gameID);
+        printLine("are you sure you want to resign? (y/n)");
+        Scanner scanner = new Scanner(System.in);
+        String confirmation = scanner.nextLine();
+        if (confirmation.equalsIgnoreCase("y")) {
+            printLine("resigned from game");
+            server.resign(authToken, gameID);
+        }
+        else if (confirmation.equalsIgnoreCase("n")) {
+            server.leave(authToken, gameID);
+            inGame = false;
+        }
+        else {
+            printLine("command not recognized");
+        }
     }
     private void move(String[] tokens) throws ResponseException {
         if (playerColor == null) {

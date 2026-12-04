@@ -95,6 +95,16 @@ public class PostLoginClient {
     }
     //play (playerColor, gameID)
     private void play(String[] tokens) throws ResponseException {
+        GameData[] latestGames = server.listGames(authToken);
+        visibleGames.clear();
+        int index = 1;
+        for (GameData game : latestGames) {
+            visibleGames.put(index++,game);
+        }
+        if (visibleGames.isEmpty()) {
+            System.out.println("no games found");
+            return;
+        }
         if (tokens.length < 3) {
             System.out.println("play <GAMEID> <WHITE|BLACK>");
             return;

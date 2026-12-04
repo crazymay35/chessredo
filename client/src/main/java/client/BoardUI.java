@@ -60,9 +60,9 @@ public class BoardUI {
         System.out.print("  A   B   C   D   E   F   G   H \n");
     }
     private static void printChessboardWhite(ChessBoard board, Set<ChessPosition> highlighted) {
-        for (int row = 1; row < 9; row++) {
+        for (int row = 8; row > 0; row--) {
             printFooters();
-            System.out.print(row);
+            System.out.print(9-row);
             System.out.print(' ');
             printHeaders();
             for (int col = 1; col < 9; col++) {
