@@ -124,8 +124,7 @@ public class ChessClient implements  ServerMessageObserver {
             server.resign(authToken, gameID);
         }
         else if (confirmation.equalsIgnoreCase("n")) {
-            server.leave(authToken, gameID);
-            inGame = false;
+            printLine("you did not resign from game");
         }
         else {
             printLine("command not recognized");
@@ -185,20 +184,25 @@ public class ChessClient implements  ServerMessageObserver {
         BoardUI.drawBoard(currentGame.getBoard(), highlighted, playerColor);
     }
     private ChessPosition parseSquare(String input) {
+        HashMap<Character, Character> letters = new HashMap<>(Map.of(
+                'a','h','b','g','c','f','d','e','e','d','f','c','g','b','h','a'
+        ));
+
         if (input == null || input.length() != 2) {
             throw new IllegalArgumentException("invalid square: " + input);
         }
         int col = Character.toLowerCase(input.charAt(0)) - 'a' + 1;
-        int row = input.charAt(1) -'0';
+        if (playerColor == ChessGame.TeamColor.WHITE) {
+            col = letters.get(Character.toLowerCase(input.charAt(0))) - 'a' + 1;
+        }
+        if (playerColor == ChessGame.TeamColor.BLACK) {
+            col = letters.get(Character.toLowerCase(input.charAt(0))) - 'a' + 1;
+        }
+        int row = input.charAt(1) - '0';
         if (col < 1 || col > 8 || row < 1 || row > 8) {
             throw new IllegalArgumentException("square out of range: " + input);
         }
-        if (playerColor == ChessGame.TeamColor.BLACK) {
-            return new ChessPosition(row,col);
-        }
-        else {
-            return new ChessPosition(9-row, col);
-        }
+        return new ChessPosition(row,col);
     }
     private ChessPiece.PieceType parsePromotion(String piece) {
         return switch (piece.toLowerCase()) {

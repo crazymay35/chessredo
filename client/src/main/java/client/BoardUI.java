@@ -57,15 +57,15 @@ public class BoardUI {
             System.out.print('\n');
         }
         printFooters();
-        System.out.print("  A   B   C   D   E   F   G   H \n");
+        System.out.print("  H   G   F   E   D   C   B   A \n");
     }
     private static void printChessboardWhite(ChessBoard board, Set<ChessPosition> highlighted) {
         for (int row = 8; row > 0; row--) {
             printFooters();
-            System.out.print(9-row);
+            System.out.print(row);
             System.out.print(' ');
             printHeaders();
-            for (int col = 1; col < 9; col++) {
+            for (int col = 8; col > 0; col--) {
                 var pos = new ChessPosition(row,col);
                 if (highlighted.contains(pos)) {
                     System.out.print(SET_BG_COLOR_GREEN);
